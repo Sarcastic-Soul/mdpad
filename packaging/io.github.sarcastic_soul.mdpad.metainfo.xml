@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream data, so software centers (GNOME Software, Discover) can list mdpad. -->
+<component type="desktop-application">
+  <id>io.github.sarcastic_soul.mdpad</id>
+  <name>mdpad</name>
+  <summary>Small, fast text editor with a live markdown preview</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.sarcastic_soul">
+    <name>Sarcastic-Soul</name>
+  </developer>
+  <description>
+    <p>
+      mdpad is a native text editor for plain text and markdown. Markdown files
+      can show the editor, a live preview, or both side by side, with tables,
+      task lists, images, highlighted code and Mermaid diagrams.
+    </p>
+    <ul>
+      <li>Command palette with every command and its shortcut</li>
+      <li>Themes that follow the system light or dark setting</li>
+      <li>Tabs, drafts kept after a crash, and the last session restored</li>
+      <li>Any text encoding and Windows line endings, saved back as found</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">mdpad.desktop</launchable>
+  <url type="homepage">https://github.com/Sarcastic-Soul/mdpad</url>
+  <url type="bugtracker">https://github.com/Sarcastic-Soul/mdpad/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Editor and live preview side by side</caption>
+      <image>https://raw.githubusercontent.com/Sarcastic-Soul/mdpad/main/docs/images/screenshot-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Dark theme</caption>
+      <image>https://raw.githubusercontent.com/Sarcastic-Soul/mdpad/main/docs/images/screenshot-dark.png</image>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <binary>mdpad</binary>
+    <mediatype>text/markdown</mediatype>
+    <mediatype>text/plain</mediatype>
+  </provides>
+  <categories>
+    <category>Utility</category>
+    <category>TextEditor</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.1" date="2026-12-08">
+      <description>
+        <p>App icon, Debian package, and screenshots.</p>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-12-08"/>
+  </releases>
+</component>

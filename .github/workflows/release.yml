@@ -45,14 +45,22 @@ jobs:
           mkdir "$name"
           cp target/release/mdpad packaging/mdpad.desktop packaging/install.sh \
             README.md LICENSE "$name/"
+          mkdir "$name/icons"
+          cp packaging/icons/* "$name/icons/"
           tar czf "$name.tar.gz" "$name"
-          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+          deb="$(packaging/build-deb.sh target/release/mdpad .)"
+          deb="$(basename "$deb")"
+          sha256sum "$name.tar.gz" "$deb" > SHA256SUMS
           echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "deb=$deb" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.package.outputs.name }}
-          path: ${{ steps.package.outputs.name }}.tar.gz*
+          path: |
+            ${{ steps.package.outputs.name }}.tar.gz
+            ${{ steps.package.outputs.deb }}
+            SHA256SUMS
 
       - name: Publish release
         if: github.ref_type == 'tag'
@@ -61,5 +69,6 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" \
             "${{ steps.package.outputs.name }}.tar.gz" \
-            "${{ steps.package.outputs.name }}.tar.gz.sha256" \
+            "${{ steps.package.outputs.deb }}" \
+            SHA256SUMS \
             --title "mdpad $GITHUB_REF_NAME" --generate-notes

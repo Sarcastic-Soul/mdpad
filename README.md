@@ -1,9 +1,18 @@
-# mdpad
+<p align="center">
+  <img src="packaging/icons/mdpad-128.png" width="96" height="96" alt="mdpad icon">
+</p>
+
+<h1 align="center">mdpad</h1>
 
 A small, fast, native text editor for Linux with a live markdown preview.
 Written in Rust on [GPUI](https://www.gpui.rs/) and
 [gpui-kit](https://github.com/longbridge/gpui-kit). Meant as a replacement for
 GNOME Text Editor that also shows markdown the way GitHub or Zed would.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshot-dark.png">
+  <img src="docs/images/screenshot-light.png" alt="mdpad with markdown source on the left and the live preview on the right: a checklist, a table, a Mermaid diagram and a code block">
+</picture>
 
 ## Features
 
@@ -35,7 +44,25 @@ The full list, with every shortcut, is in [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Install
 
-### From a release (Linux x86_64)
+### Debian, Ubuntu and Linux Mint (.deb)
+
+Download `mdpad_<version>_amd64.deb` from the
+[releases page](https://github.com/Sarcastic-Soul/mdpad/releases), then:
+
+```sh
+sudo apt install ./mdpad_*_amd64.deb
+```
+
+mdpad then shows up in the app menu with its icon. To make it the default
+app for text and markdown files:
+
+```sh
+xdg-mime default mdpad.desktop text/plain text/markdown application/x-zerosize
+```
+
+To remove it: `sudo apt remove mdpad`.
+
+### Other distros (Linux x86_64)
 
 Download `mdpad-<version>-linux-x86_64.tar.gz` from the
 [releases page](https://github.com/Sarcastic-Soul/mdpad/releases), then:
@@ -47,7 +74,7 @@ cd mdpad-*-linux-x86_64
 ./install.sh --default  # also makes mdpad the default app for text and markdown
 ```
 
-The release binary needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12,
+The release builds need glibc 2.35 or newer (Ubuntu 22.04, Debian 12,
 Fedora 36 or later) and the `libxkbcommon-x11` and `libxcb` libraries, which
 most desktops already have. It runs on X11 and on Wayland through XWayland.
 
@@ -74,6 +101,9 @@ packaging/install.sh --default
 
 A release build takes about 15 minutes and up to 1.7 GB of memory. On a
 machine with little memory, use `JOBS=2 packaging/install.sh`.
+
+To build the `.deb` yourself: `cargo build --release && packaging/build-deb.sh`.
+The README screenshots come from `packaging/screenshots.sh`.
 
 ## Usage
 

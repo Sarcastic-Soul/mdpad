@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- mdpad app icon: an editor window, source on the left, rendered
+       markdown (heading, text, a small diagram) on the right. -->
+  <rect x="10" y="14" width="108" height="106" rx="22" fill="#000000" opacity="0.22"/>
+  <rect x="10" y="10" width="108" height="106" rx="22" fill="#25272d"/>
+  <rect x="11" y="11" width="106" height="104" rx="21" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="2"/>
+
+  <!-- page -->
+  <rect x="20" y="22" width="88" height="82" rx="9" fill="#f7f3ea"/>
+  <rect x="63" y="30" width="2" height="66" rx="1" fill="#ded6c6"/>
+
+  <!-- left pane: markdown source, with a "#" mark -->
+  <g fill="#e8590c">
+    <rect x="29.5" y="31" width="3" height="13" rx="1.5"/>
+    <rect x="35.5" y="31" width="3" height="13" rx="1.5"/>
+    <rect x="27" y="34.5" width="14" height="3" rx="1.5"/>
+    <rect x="27" y="39.5" width="14" height="3" rx="1.5"/>
+  </g>
+  <rect x="44" y="35" width="13" height="5" rx="2.5" fill="#5d5a54"/>
+  <g fill="#bdb4a3">
+    <rect x="27" y="51" width="30" height="4" rx="2"/>
+    <rect x="27" y="59" width="24" height="4" rx="2"/>
+    <rect x="27" y="67" width="28" height="4" rx="2"/>
+    <rect x="27" y="79" width="18" height="4" rx="2"/>
+    <rect x="27" y="87" width="26" height="4" rx="2"/>
+  </g>
+
+  <!-- right pane: the rendered preview -->
+  <rect x="71" y="32" width="30" height="7" rx="3.5" fill="#25272d"/>
+  <g fill="#bdb4a3">
+    <rect x="71" y="45" width="30" height="4" rx="2"/>
+    <rect x="71" y="53" width="22" height="4" rx="2"/>
+  </g>
+  <g fill="none" stroke="#e8590c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="71" y="66" width="12" height="10" rx="3"/>
+    <rect x="89" y="82" width="12" height="10" rx="3"/>
+    <path d="M77 76 V87 H89"/>
+  </g>
+</svg>
