@@ -1,0 +1,4 @@
+/target
+# Local clone of gpui-kit used for early tests; not part of mdpad.
+/spikes
+*.mdpad-tmp

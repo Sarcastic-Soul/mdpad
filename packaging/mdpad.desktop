@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=mdpad
+GenericName=Text Editor
+Comment=Edit text and markdown files, with a live preview
+Exec=mdpad %F
+Icon=accessories-text-editor
+Terminal=false
+StartupNotify=true
+StartupWMClass=mdpad
+Categories=Utility;TextEditor;
+Keywords=text;editor;markdown;notes;md;
+MimeType=text/markdown;text/x-markdown;text/plain;application/x-zerosize;
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=mdpad

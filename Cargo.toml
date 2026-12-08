@@ -1,0 +1,37 @@
+[package]
+name = "mdpad"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "A small, fast text editor with a great markdown preview"
+repository = "https://github.com/Sarcastic-Soul/mdpad"
+readme = "README.md"
+
+[dependencies]
+gpui-kit = { version = "=0.13.0", default-features = false, features = ["gpui-pre", "component", "assets", "x11", "syntect"] }
+merman = { version = "0.12.2", features = ["svg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+dirs = "6"
+futures = "0.3"
+regex = "1"
+encoding_rs = "0.8"
+chardetng = "0.1"
+reqwest_client = { package = "gpui-pre-reqwest-client", version = "=0.3.16" }
+data-url = "0.3"
+
+[profile.release]
+# Fat LTO ran out of memory on a 7 GB machine; thin LTO keeps most of the gain.
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "abort"
+
+[profile.dev]
+# Full debug info for ~1000 crates fills the disk; line tables are enough for backtraces.
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
