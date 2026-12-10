@@ -139,7 +139,7 @@ marked "test by hand" have no automated test because they need a window.
 
 | Feature | Keys | Status |
 |---|---|---|
-| Live theme preview while moving through themes in the palette; Esc restores | | Done |
+| Theme picker ("Appearance: Theme…") with live preview while moving through themes; Esc restores | | Done |
 | Show whitespace, indent guides | palette | Done |
 | Editor font picker with live preview (monospaced fonts first) | palette | Done |
 | Focus mode: no tabs or status text, centered text | Ctrl+Shift+Enter | Done |

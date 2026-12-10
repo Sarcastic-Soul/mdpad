@@ -10,7 +10,7 @@ StartupNotify=true
 StartupWMClass=mdpad
 Categories=Utility;TextEditor;
 Keywords=text;editor;markdown;notes;md;
-MimeType=text/markdown;text/x-markdown;text/plain;application/x-zerosize;
+MimeType=text/plain;text/markdown;text/x-markdown;application/x-zerosize;application/json;application/x-shellscript;text/x-shellscript;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-java;text/x-makefile;text/x-cmake;text/x-python;text/x-python3;text/rust;text/x-rust;application/toml;text/x-toml;application/x-yaml;application/yaml;text/x-log;application/javascript;text/javascript;text/css;text/x-scss;text/x-go;application/sql;text/x-sql;text/x-patch;text/x-diff;text/x-lua;text/x-ruby;text/x-typescript;application/x-typescript;text/x-readme;text/x-changelog;text/x-install;text/x-copying;text/x-authors;application/x-ini;text/x-ini;text/x-dockerfile;text/x-nfo;text/x-csharp;text/x-kotlin;text/x-php;application/x-php;text/x-tex;text/x-bibtex;application/x-subrip;
 Actions=new-window;
 
 [Desktop Action new-window]

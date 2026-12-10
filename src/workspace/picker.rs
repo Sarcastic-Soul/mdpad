@@ -188,6 +188,9 @@ impl Workspace {
             dialog
                 .close_button(false)
                 .p_0()
+                // The dialog has a 6rem minimum height; a short list (one
+                // match) would leave a blank strip under it.
+                .min_h_0()
                 .w(px(600.))
                 .on_close(on_close)
                 .content(move |content, _, cx| {
@@ -263,7 +266,7 @@ impl Workspace {
 
     // MARK: Command palette
 
-    fn palette_items(&self, window: &Window, cx: &App) -> (Vec<PickerItem>, usize) {
+    fn palette_items(&self, cx: &App) -> Vec<PickerItem> {
         let settings = Settings::global(cx);
         let document = self.active_document().read(cx);
         let view = document.view();
@@ -387,34 +390,11 @@ impl Workspace {
                 settings.appearance == Appearance::Dark,
             ),
         ]);
-        let mode = themes::effective_mode(Some(window), cx);
-        for (theme_mode, current) in [
-            (ThemeMode::Light, &settings.light_theme),
-            (ThemeMode::Dark, &settings.dark_theme),
-        ] {
-            let suffix = if theme_mode.is_dark() {
-                "dark"
-            } else {
-                "light"
-            };
-            for name in themes::theme_names(theme_mode, cx) {
-                let checked = name.as_ref() == current.as_str() && mode == theme_mode;
-                let preview_name = name.clone();
-                items.push(
-                    PickerItem::new(format!("Theme ({suffix}): {name}"))
-                        .action(SetTheme(name))
-                        .checked(checked)
-                        .preview(move |this, window, cx| {
-                            this.preview_theme(&preview_name, window, cx);
-                        }),
-                );
-            }
-        }
-        items.push(command("App: Quit", Box::new(Quit), false));
-        let selected = items
-            .iter()
-            .position(|item| item.checked && item.preview.is_some());
-        (items, selected.unwrap_or(0))
+        items.extend([
+            command("Appearance: Theme…", Box::new(ChooseTheme), false),
+            command("App: Quit", Box::new(Quit), false),
+        ]);
+        items
     }
 
     pub(super) fn on_command_palette(
@@ -423,8 +403,47 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let (items, _) = self.palette_items(window, cx);
-        let mut picker = Picker::new("Type a command…", items);
+        let items = self.palette_items(cx);
+        let picker = Picker::new("Type a command…", items);
+        self.open_picker(picker, window, cx);
+    }
+
+    /// Theme picker. Highlighting a theme shows it; Enter keeps it, Esc goes back.
+    pub(super) fn on_choose_theme(
+        &mut self,
+        _: &ChooseTheme,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let settings = Settings::global(cx);
+        let mode = themes::effective_mode(Some(window), cx);
+        let mut items = Vec::new();
+        for (theme_mode, current) in [
+            (ThemeMode::Light, &settings.light_theme),
+            (ThemeMode::Dark, &settings.dark_theme),
+        ] {
+            let kind = if theme_mode.is_dark() {
+                "dark"
+            } else {
+                "light"
+            };
+            for name in themes::theme_names(theme_mode, cx) {
+                let checked = name.as_ref() == current.as_str() && mode == theme_mode;
+                let preview_name = name.clone();
+                items.push(
+                    PickerItem::new(name.clone())
+                        .detail(kind)
+                        .action(SetTheme(name))
+                        .checked(checked)
+                        .preview(move |this, window, cx| {
+                            this.preview_theme(&preview_name, window, cx);
+                        }),
+                );
+            }
+        }
+        let selected = items.iter().position(|item| item.checked).unwrap_or(0);
+        let mut picker = Picker::new("Theme…", items);
+        picker.selected = selected;
         picker.on_dismiss = Some(Rc::new(|this, window, cx| {
             this.end_theme_preview(window, cx)
         }));

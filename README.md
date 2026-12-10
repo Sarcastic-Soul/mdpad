@@ -27,7 +27,7 @@ GNOME Text Editor that also shows markdown the way GitHub or Zed would.
 - **Command palette** (Ctrl+Shift+P) with every command and its shortcut.
 - **Themes**: follows the system light/dark setting by default. Catppuccin,
   Gruvbox, Everforest, Tokyo Night, Solarized, Ayu, Flexoki, GitHub and more,
-  with live preview in the palette.
+  picked from "Appearance: Theme…" in the palette, with live preview.
 - **Tabs**: drag to reorder, middle-click to close, right-click menu, reopen
   closed tab (Ctrl+Shift+T).
 - **Your work is safe**: unsaved text is kept as drafts and comes back after a

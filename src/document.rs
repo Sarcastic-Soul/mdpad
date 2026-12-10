@@ -197,10 +197,19 @@ impl Document {
     }
 
     /// Scroll the preview so the 0-based source line is in view.
+    ///
+    /// The line is found in the markdown source and mapped to the rendered
+    /// text, which has no markers, fences or table pipes, so its line count is
+    /// different. A line that renders nothing (blank, fence, table divider)
+    /// maps to the next rendered text after it.
     pub fn reveal_line(&self, line: u32, cx: &mut Context<Self>) {
         self.preview.update(cx, |preview, cx| {
             let text = preview.rendered_text();
-            let offset = crate::editing::line_offset(text.as_str(), line);
+            let source = text.source();
+            let start = crate::editing::line_offset(source, line);
+            let offset = text
+                .range_for_source(start..source.len())
+                .map_or(text.len(), |range| range.start);
             _ = preview.reveal_range(offset..offset, cx);
         });
     }

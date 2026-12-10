@@ -1170,6 +1170,7 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_toggle_indent_guides))
             .on_action(cx.listener(Self::on_toggle_focus_mode))
             .on_action(cx.listener(Self::on_choose_editor_font))
+            .on_action(cx.listener(Self::on_choose_theme))
             .child(self.render_title_bar(cx))
             .when(!self.focus_mode, |this| this.children(self.render_tabs(cx)))
             .child(self.render_document(cx))

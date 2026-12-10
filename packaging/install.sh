@@ -19,7 +19,7 @@ BIN_DIR="$HOME/.local/bin"
 APP_DIR="$HOME/.local/share/applications"
 ICON_DIR="$HOME/.local/share/icons/hicolor"
 ICON_SIZES=(16 24 32 48 64 128 256 512)
-MIME_TYPES=(text/markdown text/x-markdown text/plain application/x-zerosize)
+MIME_TYPES=(text/plain text/markdown text/x-markdown application/x-zerosize application/json application/x-shellscript text/x-shellscript text/x-csrc text/x-chdr text/x-c++src text/x-c++hdr text/x-java text/x-makefile text/x-cmake text/x-python text/x-python3 text/rust text/x-rust application/toml text/x-toml application/x-yaml application/yaml text/x-log application/javascript text/javascript text/css text/x-scss text/x-go application/sql text/x-sql text/x-patch text/x-diff text/x-lua text/x-ruby text/x-typescript application/x-typescript text/x-readme text/x-changelog text/x-install text/x-copying text/x-authors application/x-ini text/x-ini text/x-dockerfile text/x-nfo text/x-csharp text/x-kotlin text/x-php application/x-php text/x-tex text/x-bibtex application/x-subrip)
 
 if [[ "${1:-}" == "--uninstall" ]]; then
     rm -f "$BIN_DIR/mdpad" "$APP_DIR/mdpad.desktop" "$ICON_DIR/scalable/apps/mdpad.svg"

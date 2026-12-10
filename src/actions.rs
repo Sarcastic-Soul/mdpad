@@ -49,6 +49,7 @@ actions!(
         ToggleWhitespace,
         ToggleIndentGuides,
         ChooseEditorFont,
+        ChooseTheme,
         UseLfLineEndings,
         UseCrlfLineEndings,
         UseUtf8,
