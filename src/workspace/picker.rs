@@ -294,6 +294,7 @@ impl Workspace {
             command("Go: Line…", Box::new(GoToLine), false),
             command("Edit: Duplicate Line", Box::new(DuplicateLine), false),
             command("Edit: Delete Line", Box::new(DeleteLine), false),
+            command("Edit: Select Line", Box::new(SelectLine), false),
             command("Edit: Move Line Up", Box::new(MoveLineUp), false),
             command("Edit: Move Line Down", Box::new(MoveLineDown), false),
             command("Edit: Toggle Comment", Box::new(ToggleComment), false),

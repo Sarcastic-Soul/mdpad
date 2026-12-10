@@ -189,6 +189,19 @@ fn line_block(text: &str, selection: &Range<usize>) -> Range<usize> {
     start..end
 }
 
+/// The selection for "select line": the selected lines with their line
+/// break. When whole lines are already selected, the next line is added, so
+/// pressing it again keeps going down.
+pub fn select_lines(text: &str, selection: Range<usize>) -> Range<usize> {
+    let block = line_block(text, &selection);
+    let whole = block.start..(block.end + 1).min(text.len());
+    if whole != selection || selection.end >= text.len() {
+        return whole;
+    }
+    let next_end = line_end(text, selection.end);
+    selection.start..(next_end + 1).min(text.len())
+}
+
 pub fn duplicate_lines(text: &str, selection: Range<usize>) -> Edit {
     let block = line_block(text, &selection);
     let lines = &text[block.clone()];
@@ -534,6 +547,22 @@ mod tests {
         let mut out = text.to_string();
         out.replace_range(edit.range.clone(), &edit.text);
         out
+    }
+
+    #[::core::prelude::v1::test]
+    fn select_lines_takes_the_line_then_grows() {
+        let text = "one\ntwo\n\nfour";
+        // Caret in "two": the line and its line break.
+        assert_eq!(select_lines(text, 5..5), 4..8);
+        // Again: add the empty line, then "four" (no line break at the end).
+        assert_eq!(select_lines(text, 4..8), 4..9);
+        assert_eq!(select_lines(text, 4..9), 4..13);
+        // At the end of the text it stays put.
+        assert_eq!(select_lines(text, 4..13), 4..13);
+        // A selection inside a line, or across two, widens to whole lines.
+        assert_eq!(select_lines(text, 1..2), 0..4);
+        assert_eq!(select_lines(text, 2..5), 0..8);
+        assert_eq!(select_lines("", 0..0), 0..0);
     }
 
     #[::core::prelude::v1::test]

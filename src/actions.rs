@@ -34,6 +34,7 @@ actions!(
         InsertLink,
         DuplicateLine,
         DeleteLine,
+        SelectLine,
         MoveLineUp,
         MoveLineDown,
         ToggleComment,
@@ -75,6 +76,11 @@ pub struct ToggleTask {
 #[action(namespace = mdpad, no_json)]
 pub struct OpenLink(pub SharedString);
 
+/// Switch to the tab at this index. `usize::MAX` means the last tab.
+#[derive(Action, Clone, PartialEq)]
+#[action(namespace = mdpad, no_json)]
+pub struct ActivateTab(pub usize);
+
 /// Tab menu actions, for the tab at this index.
 #[derive(Action, Clone, PartialEq)]
 #[action(namespace = mdpad, no_json)]
@@ -108,13 +114,13 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("ctrl-k", InsertLink, EDITOR),
         KeyBinding::new("ctrl-shift-d", DuplicateLine, EDITOR),
         KeyBinding::new("ctrl-shift-k", DeleteLine, EDITOR),
+        KeyBinding::new("ctrl-l", SelectLine, EDITOR),
         KeyBinding::new("alt-up", MoveLineUp, EDITOR),
         KeyBinding::new("alt-down", MoveLineDown, EDITOR),
         KeyBinding::new("ctrl-/", ToggleComment, EDITOR),
         KeyBinding::new("ctrl-d", SelectNextOccurrence, EDITOR),
         KeyBinding::new("ctrl-shift-z", Redo, EDITOR),
         KeyBinding::new("ctrl-g", GoToLine, None),
-        KeyBinding::new("ctrl-l", GoToLine, None),
         KeyBinding::new("ctrl-shift-o", JumpToHeading, None),
         KeyBinding::new("ctrl-p", QuickOpen, None),
         KeyBinding::new("ctrl-r", OpenRecent, None),
@@ -132,6 +138,15 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("ctrl-pagedown", NextTab, None),
         KeyBinding::new("ctrl-shift-tab", PreviousTab, None),
         KeyBinding::new("ctrl-pageup", PreviousTab, None),
+        KeyBinding::new("alt-1", ActivateTab(0), None),
+        KeyBinding::new("alt-2", ActivateTab(1), None),
+        KeyBinding::new("alt-3", ActivateTab(2), None),
+        KeyBinding::new("alt-4", ActivateTab(3), None),
+        KeyBinding::new("alt-5", ActivateTab(4), None),
+        KeyBinding::new("alt-6", ActivateTab(5), None),
+        KeyBinding::new("alt-7", ActivateTab(6), None),
+        KeyBinding::new("alt-8", ActivateTab(7), None),
+        KeyBinding::new("alt-9", ActivateTab(usize::MAX), None),
         KeyBinding::new("ctrl-shift-n", NewWindow, None),
         KeyBinding::new("ctrl-shift-w", CloseWindow, None),
         KeyBinding::new("ctrl-q", Quit, None),

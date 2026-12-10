@@ -371,6 +371,26 @@ impl Workspace {
         self.activate((self.active + count - 1) % count, window, cx);
     }
 
+    /// Alt+1..8 go to that tab, Alt+9 to the last one. A missing tab is ignored.
+    fn on_activate_tab(
+        &mut self,
+        action: &ActivateTab,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(last) = self.documents.len().checked_sub(1) else {
+            return;
+        };
+        let index = if action.0 == usize::MAX {
+            last
+        } else {
+            action.0
+        };
+        if index <= last {
+            self.activate(index, window, cx);
+        }
+    }
+
     // MARK: Files
 
     fn on_open(&mut self, _: &Open, window: &mut Window, cx: &mut Context<Self>) {
@@ -1133,6 +1153,7 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_close_tab))
             .on_action(cx.listener(Self::on_next_tab))
             .on_action(cx.listener(Self::on_previous_tab))
+            .on_action(cx.listener(Self::on_activate_tab))
             .on_action(cx.listener(Self::on_new_window))
             .on_action(cx.listener(Self::on_close_window))
             .on_action(cx.listener(Self::on_quit))
@@ -1158,6 +1179,7 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_insert_link))
             .on_action(cx.listener(Self::on_duplicate_line))
             .on_action(cx.listener(Self::on_delete_line))
+            .on_action(cx.listener(Self::on_select_line))
             .on_action(cx.listener(Self::on_move_line_up))
             .on_action(cx.listener(Self::on_move_line_down))
             .on_action(cx.listener(Self::on_toggle_comment))

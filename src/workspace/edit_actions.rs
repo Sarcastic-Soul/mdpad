@@ -171,6 +171,23 @@ impl Workspace {
         });
     }
 
+    /// Select the caret's line; again to add the next line.
+    pub(super) fn on_select_line(
+        &mut self,
+        _: &SelectLine,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.editor_focused(window, cx) {
+            cx.propagate();
+            return;
+        }
+        let (text, selection, _) = self.editor_snapshot(cx);
+        let range = editing::select_lines(&text, selection);
+        let editor = self.active_document().read(cx).editor.clone();
+        editor.update(cx, |editor, cx| editor.set_selected_range(range, cx));
+    }
+
     pub(super) fn on_move_line_up(
         &mut self,
         _: &MoveLineUp,

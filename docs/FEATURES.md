@@ -15,7 +15,7 @@ building.
 |---|---|---|
 | New, Open, Save, Save As | v1 | File dialog through gpui `prompt_for_paths` / `prompt_for_new_path` (uses the desktop portal on Linux). |
 | Open from CLI (`mdpad a.txt b.md`) | v1 | Each file opens in a tab. |
-| Tabs, several documents per window | v1 | gpui-kit `TabBar`. Ctrl+T new, Ctrl+W close, Ctrl+Tab / Ctrl+PgUp/PgDn switch. |
+| Tabs, several documents per window | v1 | gpui-kit `TabBar`. Ctrl+T new, Ctrl+W close, Ctrl+Tab / Ctrl+PgUp/PgDn switch, Alt+1..8 go to a tab, Alt+9 to the last. |
 | New window (Ctrl+Shift+N) | v1 | gpui windows. |
 | Recent files | v1 | Stored in config dir. Also listed in the command palette. |
 | Unsaved changes marker and "save before closing?" prompt | v1 | gpui-kit dialog. |
@@ -35,7 +35,7 @@ building.
 | Syntax highlighting, many languages | v1 | gpui-kit tree-sitter, picked by file extension. |
 | Pick language by hand | v1 | Command palette: "Language: ...". |
 | Find and replace (regex, case, whole word) | v1 | gpui-kit editor `searchable(true)`. |
-| Go to line (Ctrl+I in GTE) | v1 | Ctrl+G or Ctrl+L. Ctrl+I is italic in mdpad. |
+| Go to line (Ctrl+I in GTE) | v1 | Ctrl+G. Ctrl+I is italic in mdpad, Ctrl+L selects the line. |
 | Undo / redo | v1 | gpui-kit has it. |
 | Line numbers | v1 | gpui-kit has it. Toggle in palette. |
 | Highlight current line | v1 | gpui-kit theme has `editor.active_line.background`. |
@@ -102,7 +102,8 @@ marked "test by hand" have no automated test because they need a window.
 | Feature | Keys | Status |
 |---|---|---|
 | Save / Don't Save / Cancel dialog on close (untitled files ask for a name) | | Done |
-| Go to line, or line:column | Ctrl+G, Ctrl+L | Done |
+| Go to line, or line:column | Ctrl+G | Done |
+| Select line; again to add the next line | Ctrl+L | Done |
 | Jump to heading | Ctrl+Shift+O | Done |
 | Quick open a file in the same folder (4 levels deep) | Ctrl+P | Done |
 | Open recent | Ctrl+R | Done |
