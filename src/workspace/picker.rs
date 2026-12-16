@@ -357,22 +357,27 @@ impl Workspace {
                 command("Markdown: Italic", Box::new(ToggleItalic), false),
                 command("Markdown: Inline Code", Box::new(ToggleInlineCode), false),
                 command("Markdown: Insert Link", Box::new(InsertLink), false),
-                command(
-                    "Markdown: Edit",
-                    Box::new(ShowEditor),
-                    view == ViewMode::Editor,
-                ),
-                command(
-                    "Markdown: Split",
+            ]);
+        }
+        if let Some(kind) = document.preview_kind() {
+            let name = kind.label();
+            items.push(command(
+                &format!("{name}: Edit"),
+                Box::new(ShowEditor),
+                view == ViewMode::Editor,
+            ));
+            if kind.has_split() {
+                items.push(command(
+                    &format!("{name}: Split"),
                     Box::new(ShowSplit),
                     view == ViewMode::Split,
-                ),
-                command(
-                    "Markdown: Preview",
-                    Box::new(ShowPreview),
-                    view == ViewMode::Preview,
-                ),
-            ]);
+                ));
+            }
+            items.push(command(
+                &format!("{name}: Preview"),
+                Box::new(ShowPreview),
+                view == ViewMode::Preview,
+            ));
         }
         items.extend([
             command(
@@ -593,7 +598,16 @@ impl Workspace {
     ) {
         let document = self.active_document().clone();
         if document.read(cx).view() == ViewMode::Preview {
-            document.update(cx, |document, cx| document.set_view(ViewMode::Split, cx));
+            let split = document
+                .read(cx)
+                .preview_kind()
+                .is_some_and(|kind| kind.has_split());
+            let view = if split {
+                ViewMode::Split
+            } else {
+                ViewMode::Editor
+            };
+            document.update(cx, |document, cx| document.set_view(view, cx));
         }
         let editor = document.read(cx).editor.clone();
         window.defer(cx, move |window, cx| {

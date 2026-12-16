@@ -650,11 +650,16 @@ impl Workspace {
         Self::set_zoom(1.0, cx);
     }
 
-    /// Change the active tab's view. New markdown tabs start in the last view used.
+    /// Change the active tab's view. New markdown tabs start in the last
+    /// markdown view used; JSON tabs always start as the raw file.
     fn set_view(&mut self, view: ViewMode, window: &mut Window, cx: &mut Context<Self>) {
-        self.active_document()
-            .update(cx, |document, cx| document.set_view(view, cx));
-        Settings::update(cx, |settings| settings.markdown_view = view);
+        let is_markdown = self.active_document().update(cx, |document, cx| {
+            document.set_view(view, cx);
+            document.is_markdown()
+        });
+        if is_markdown {
+            Settings::update(cx, |settings| settings.markdown_view = view);
+        }
         self.focus_document(window, cx);
         cx.notify();
     }
@@ -859,7 +864,7 @@ impl Workspace {
             .on_close_window(move |_, window, cx| {
                 close_target.dispatch_action(&CloseWindow, window, cx);
             })
-            // Left: commands and, for markdown, the view selector.
+            // Left: commands and, for files with a preview, the view selector.
             .child(
                 h_flex()
                     .gap_1()
@@ -872,7 +877,7 @@ impl Workspace {
                                 palette_target.dispatch_action(&CommandPalette, window, cx)
                             }),
                     )
-                    .when(document.is_markdown(), |this| {
+                    .when_some(document.preview_kind(), |this, kind| {
                         this.child(
                             Button::new("view-mode")
                                 .label(view_label(view))
@@ -886,11 +891,13 @@ impl Workspace {
                                             view == ViewMode::Editor,
                                             Box::new(ShowEditor),
                                         )
-                                        .menu_with_check(
-                                            "Split",
-                                            view == ViewMode::Split,
-                                            Box::new(ShowSplit),
-                                        )
+                                        .when(kind.has_split(), |menu| {
+                                            menu.menu_with_check(
+                                                "Split",
+                                                view == ViewMode::Split,
+                                                Box::new(ShowSplit),
+                                            )
+                                        })
                                         .menu_with_check(
                                             "Preview",
                                             view == ViewMode::Preview,
@@ -1295,7 +1302,7 @@ fn is_text_file(path: &Path) -> bool {
     const TEXT: &[&str] = &[
         "md", "markdown", "mdown", "mkd", "mdx", "txt", "text", "rs", "toml", "json", "yaml",
         "yml", "py", "js", "ts", "tsx", "jsx", "sh", "c", "h", "cpp", "go", "java", "html", "css",
-        "xml", "csv", "ini", "cfg", "conf", "log", "lua", "rb", "sql",
+        "xml", "csv", "tsv", "ini", "cfg", "conf", "log", "lua", "rb", "sql",
     ];
     match path.extension().and_then(|ext| ext.to_str()) {
         Some(ext) => TEXT.contains(&ext.to_ascii_lowercase().as_str()),

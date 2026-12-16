@@ -122,6 +122,8 @@ marked "test by hand" have no automated test because they need a window.
 | Preview keeps its place while typing (it follows the caret in split view) | Done |
 | Scroll sync | Partial: the preview follows the caret line. Scrolling the editor with the mouse does not move the preview yet; gpui-kit has no editor scroll event. |
 | Word count and reading time in the title bar (markdown files) | Done |
+| JSON files: Edit / Preview switch, formatted preview, parse errors with line and column | Done |
+| CSV and TSV files: Edit / Preview switch, preview as a table (first 2000 rows), number columns right-aligned | Done |
 
 ### Safety and system
 

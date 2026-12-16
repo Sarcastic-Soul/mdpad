@@ -20,6 +20,33 @@ const DRAFT_DELAY: Duration = Duration::from_secs(2);
 
 const MARKDOWN_EXTENSIONS: &[&str] = &["md", "markdown", "mdown", "mkd", "mdx"];
 
+/// What the preview pane shows for a file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PreviewKind {
+    Markdown,
+    /// Formatted JSON.
+    Json,
+    /// A table; the field separator (`,` for CSV, tab for TSV).
+    Table(char),
+}
+
+impl PreviewKind {
+    /// Name used in the command palette.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Markdown => "Markdown",
+            Self::Json => "JSON",
+            Self::Table(_) => "Table",
+        }
+    }
+
+    /// Only markdown has a split view: the other previews have different
+    /// lines from the file, so side by side adds little.
+    pub fn has_split(self) -> bool {
+        self == Self::Markdown
+    }
+}
+
 /// Something about the document changed that the window shows (name, unsaved marker).
 pub struct DocumentChanged;
 
@@ -84,7 +111,7 @@ impl Document {
             editor.set_show_whitespaces(settings.show_whitespace, window, cx);
             editor
         });
-        let preview = cx.new(|cx| TextViewState::markdown(&text, cx));
+        let preview = cx.new(|cx| TextViewState::markdown("", cx));
         let _subscriptions = vec![
             cx.subscribe_in(&editor, window, Self::on_editor_event),
             // The preview follows the caret in split view.
@@ -93,7 +120,7 @@ impl Document {
         let words = crate::editing::word_count(&text);
         let disk_mtime = path_mtime(path.as_deref());
 
-        Self {
+        let mut document = Self {
             path,
             saved_text: text,
             format,
@@ -101,7 +128,7 @@ impl Document {
             dirty: false,
             editor,
             preview,
-            view: settings.markdown_view,
+            view: ViewMode::Editor,
             preview_task: None,
             words,
             followed_line: None,
@@ -109,7 +136,10 @@ impl Document {
             draft_id: crate::drafts::new_id(),
             draft_task: None,
             _subscriptions,
-        }
+        };
+        document.view = document.initial_view(cx);
+        document.sync_preview(cx);
+        document
     }
 
     pub fn path(&self) -> Option<&Path> {
@@ -149,27 +179,51 @@ impl Document {
     }
 
     pub fn is_markdown(&self) -> bool {
-        match &self.path {
-            None => true,
-            Some(path) => path
-                .extension()
-                .and_then(|ext| ext.to_str())
-                .is_some_and(|ext| {
-                    MARKDOWN_EXTENSIONS.contains(&ext.to_ascii_lowercase().as_str())
-                }),
+        self.preview_kind() == Some(PreviewKind::Markdown)
+    }
+
+    /// The kind of preview this file has, from its extension; `None` for
+    /// files that are editor only.
+    pub fn preview_kind(&self) -> Option<PreviewKind> {
+        let Some(path) = &self.path else {
+            return Some(PreviewKind::Markdown);
+        };
+        let ext = path.extension()?.to_str()?.to_ascii_lowercase();
+        match ext.as_str() {
+            ext if MARKDOWN_EXTENSIONS.contains(&ext) => Some(PreviewKind::Markdown),
+            "json" => Some(PreviewKind::Json),
+            "csv" => Some(PreviewKind::Table(',')),
+            "tsv" => Some(PreviewKind::Table('\t')),
+            _ => None,
         }
     }
 
-    /// The view mode actually shown: non-markdown files are always editor only.
-    pub fn view(&self) -> ViewMode {
+    /// Markdown opens in the last view used; other files open as the raw file.
+    fn initial_view(&self, cx: &App) -> ViewMode {
         if self.is_markdown() {
-            self.view
+            Settings::global(cx).markdown_view
         } else {
             ViewMode::Editor
         }
     }
 
+    /// The view mode actually shown: files without a preview are always
+    /// editor only, and so are files without a split view that were left in
+    /// split (a markdown file saved under a new extension).
+    pub fn view(&self) -> ViewMode {
+        match self.preview_kind() {
+            None => ViewMode::Editor,
+            Some(kind) if self.view == ViewMode::Split && !kind.has_split() => ViewMode::Editor,
+            Some(_) => self.view,
+        }
+    }
+
+    /// Change the view. Asking a file without a split view for one does nothing.
     pub fn set_view(&mut self, view: ViewMode, cx: &mut Context<Self>) {
+        let no_split = self.preview_kind().is_some_and(|kind| !kind.has_split());
+        if view == ViewMode::Split && no_split {
+            return;
+        }
         if self.view != view {
             self.view = view;
             if view != ViewMode::Editor {
@@ -236,9 +290,9 @@ impl Document {
         self.schedule_draft(cx);
         if self.is_markdown() {
             self.words = crate::editing::word_count(&self.editor.read(cx).value());
-            if self.view != ViewMode::Editor {
-                self.schedule_preview(cx);
-            }
+        }
+        if self.view() != ViewMode::Editor {
+            self.schedule_preview(cx);
         }
         cx.notify();
     }
@@ -253,7 +307,20 @@ impl Document {
 
     pub fn sync_preview(&mut self, cx: &mut Context<Self>) {
         self.preview_task = None;
+        let Some(kind) = self.preview_kind() else {
+            return;
+        };
         let text = self.editor.read(cx).value();
+        let generated = match kind {
+            PreviewKind::Markdown => None,
+            PreviewKind::Json => Some(crate::json::preview_markdown(&text)),
+            PreviewKind::Table(separator) => Some(crate::csv::preview_markdown(&text, separator)),
+        };
+        if let Some(markdown) = generated {
+            self.preview
+                .update(cx, |preview, cx| preview.set_text(&markdown, cx));
+            return;
+        }
         self.preview
             .update(cx, |preview, cx| preview.set_text(&text, cx));
         // A changed block count makes the preview list jump to the top; bring
@@ -379,7 +446,7 @@ impl Document {
             editor.set_cursor_position(position, window, cx);
             editor.set_scroll_offset(scroll, cx);
         });
-        if self.is_markdown() {
+        if self.view() != ViewMode::Editor {
             self.sync_preview(cx);
         }
         cx.emit(DocumentChanged);
@@ -402,7 +469,7 @@ impl Document {
         self.words = crate::editing::word_count(&text);
         self.saved_text = text.clone();
         self.dirty = false;
-        self.view = Settings::global(cx).markdown_view;
+        self.view = self.initial_view(cx);
         self.editor.update(cx, |editor, cx| {
             editor.set_highlighter(language, cx);
             editor.set_value(text, window, cx);
@@ -451,7 +518,7 @@ impl Document {
             self.editor
                 .update(cx, |editor, cx| editor.set_highlighter(language, cx));
         }
-        if self.is_markdown() {
+        if self.view() != ViewMode::Editor {
             self.sync_preview(cx);
         }
         cx.emit(DocumentChanged);

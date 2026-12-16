@@ -19,6 +19,10 @@ GNOME Text Editor that also shows markdown the way GitHub or Zed would.
 - **Markdown preview**: editor only, split, or preview only, chosen per tab.
   Tables, task lists, footnotes, images (local and remote), code blocks with
   syntax highlighting and a copy button, and Mermaid diagrams.
+- **JSON and CSV preview**: `.json`, `.csv` and `.tsv` files open as the raw
+  file; switch to Preview (Ctrl+3) to see JSON formatted (key order and
+  numbers kept as written, errors shown with line and column) or CSV/TSV as a
+  table with number columns right-aligned.
 - **Plain text editor too**: syntax highlighting for common languages, find
   and replace (Ctrl+F), multiple cursors, word wrap, line numbers.
 - **Markdown editing help**: lists continue on Enter, Ctrl+B / Ctrl+I / Ctrl+E

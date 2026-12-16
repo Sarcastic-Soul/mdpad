@@ -1,10 +1,12 @@
 //! mdpad: a small, fast text editor with a markdown preview.
 
 mod actions;
+mod csv;
 mod document;
 mod drafts;
 mod editing;
 mod instance;
+mod json;
 mod mermaid;
 mod settings;
 mod state;
