@@ -118,6 +118,7 @@ marked "test by hand" have no automated test because they need a window.
 | Feature | Status |
 |---|---|
 | Click a task box to check or uncheck it in the text | Done |
+| Preview width: Readable (860 px), Wide (1400 px) or Full, from the Preview menu or the palette. Remembered. | Done, test by hand |
 | Links to other files open in a tab; `#heading` links jump; web links open the browser | Done |
 | Preview keeps its place while typing (it follows the caret in split view) | Done |
 | Scroll sync | Partial: the preview follows the caret line. Scrolling the editor with the mouse does not move the preview yet; gpui-kit has no editor scroll event. |

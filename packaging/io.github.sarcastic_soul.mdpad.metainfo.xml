@@ -46,6 +46,11 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.1" date="2026-12-17">
+      <description>
+        <p>Preview width setting: Readable, Wide or Full, from the Preview menu or the command palette, so wide tables have room.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-16">
       <description>
         <p>JSON preview (formatted) and CSV/TSV preview (as a table), a theme picker, Alt+number tab switching and Ctrl+L to select a line.</p>

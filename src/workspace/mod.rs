@@ -25,7 +25,9 @@ use crate::document::{DiskChange, Document, DocumentChanged, language_for, langu
 use crate::drafts::Draft;
 use crate::editing::{self, Edit};
 use crate::mermaid::MermaidPlugin;
-use crate::settings::{Appearance, MAX_ZOOM, MIN_ZOOM, Settings, ViewMode, ZOOM_STEP};
+use crate::settings::{
+    Appearance, MAX_ZOOM, MIN_ZOOM, PreviewWidth, Settings, ViewMode, ZOOM_STEP,
+};
 use crate::state::AppState;
 use crate::textfile::{FileFormat, LineEnding, TextFile};
 use crate::{actions::*, themes};
@@ -692,6 +694,37 @@ impl Workspace {
         self.set_view(ViewMode::Preview, window, cx);
     }
 
+    fn set_preview_width(&mut self, width: PreviewWidth, cx: &mut Context<Self>) {
+        Settings::update(cx, |settings| settings.preview_width = width);
+    }
+
+    fn on_preview_width_readable(
+        &mut self,
+        _: &PreviewWidthReadable,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.set_preview_width(PreviewWidth::Readable, cx);
+    }
+
+    fn on_preview_width_wide(
+        &mut self,
+        _: &PreviewWidthWide,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.set_preview_width(PreviewWidth::Wide, cx);
+    }
+
+    fn on_preview_width_full(
+        &mut self,
+        _: &PreviewWidthFull,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.set_preview_width(PreviewWidth::Full, cx);
+    }
+
     fn on_toggle_soft_wrap(
         &mut self,
         _: &ToggleSoftWrap,
@@ -856,6 +889,7 @@ impl Workspace {
             .and_then(|path| path.parent())
             .map(tilde_path);
         let view = document.view();
+        let preview_width = settings.preview_width;
         let close_target = self.focus_handle.clone();
         let palette_target = self.focus_handle.clone();
         let menu_target = self.focus_handle.clone();
@@ -902,6 +936,22 @@ impl Workspace {
                                             "Preview",
                                             view == ViewMode::Preview,
                                             Box::new(ShowPreview),
+                                        )
+                                        .separator()
+                                        .menu_with_check(
+                                            "Width: Readable",
+                                            preview_width == PreviewWidth::Readable,
+                                            Box::new(PreviewWidthReadable),
+                                        )
+                                        .menu_with_check(
+                                            "Width: Wide",
+                                            preview_width == PreviewWidth::Wide,
+                                            Box::new(PreviewWidthWide),
+                                        )
+                                        .menu_with_check(
+                                            "Width: Full",
+                                            preview_width == PreviewWidth::Full,
+                                            Box::new(PreviewWidthFull),
                                         )
                                 }),
                         )
@@ -1102,7 +1152,9 @@ impl Workspace {
                     })
                     .text_size(px(settings.preview_font_size * zoom))
                     .w_full()
-                    .max_w(px(860. * zoom))
+                    .when_some(settings.preview_width.max_px(), |this, width| {
+                        this.max_w(px(width * zoom))
+                    })
                     .px_6()
                     .py_4()
                     .scrollable(true)
@@ -1170,6 +1222,9 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::on_show_editor))
             .on_action(cx.listener(Self::on_show_split))
             .on_action(cx.listener(Self::on_show_preview))
+            .on_action(cx.listener(Self::on_preview_width_readable))
+            .on_action(cx.listener(Self::on_preview_width_wide))
+            .on_action(cx.listener(Self::on_preview_width_full))
             .on_action(cx.listener(Self::on_toggle_soft_wrap))
             .on_action(cx.listener(Self::on_toggle_line_numbers))
             .on_action(cx.listener(Self::on_toggle_fullscreen))

@@ -28,6 +28,29 @@ pub enum ViewMode {
     Preview,
 }
 
+/// How wide the preview text may get.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PreviewWidth {
+    /// A column that is easy to read.
+    Readable,
+    /// Room for wide tables.
+    Wide,
+    /// The whole pane.
+    Full,
+}
+
+impl PreviewWidth {
+    /// Largest width in pixels at 100% zoom, or `None` for no limit.
+    pub fn max_px(self) -> Option<f32> {
+        match self {
+            Self::Readable => Some(860.),
+            Self::Wide => Some(1400.),
+            Self::Full => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -45,6 +68,7 @@ pub struct Settings {
     /// Editor font. Empty means the theme's monospace font.
     pub editor_font_family: String,
     pub markdown_view: ViewMode,
+    pub preview_width: PreviewWidth,
     pub soft_wrap: bool,
     pub line_numbers: bool,
     /// Remove spaces at line ends on save (never for markdown, where two
@@ -71,6 +95,7 @@ impl Default for Settings {
             preview_font_size: 16.0,
             editor_font_family: String::new(),
             markdown_view: ViewMode::Split,
+            preview_width: PreviewWidth::Readable,
             soft_wrap: true,
             line_numbers: true,
             trim_trailing_whitespace: false,

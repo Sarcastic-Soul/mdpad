@@ -378,6 +378,23 @@ impl Workspace {
                 Box::new(ShowPreview),
                 view == ViewMode::Preview,
             ));
+            items.extend([
+                command(
+                    "Preview: Width Readable",
+                    Box::new(PreviewWidthReadable),
+                    settings.preview_width == PreviewWidth::Readable,
+                ),
+                command(
+                    "Preview: Width Wide",
+                    Box::new(PreviewWidthWide),
+                    settings.preview_width == PreviewWidth::Wide,
+                ),
+                command(
+                    "Preview: Width Full",
+                    Box::new(PreviewWidthFull),
+                    settings.preview_width == PreviewWidth::Full,
+                ),
+            ]);
         }
         items.extend([
             command(
